@@ -78,7 +78,10 @@ C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\f
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\o5sv41xfzy-{0}-laubnoza3o-laubnoza3o.gz
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\m0cowydmqe-{0}-an7ojjdcjv-an7ojjdcjv.gz
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\1dby3to7lu-{0}-59k9o5eboo-59k9o5eboo.gz
-C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\js9wtyuiwz-{0}-23s5mjv23b-23s5mjv23b.gz
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\2wqiwlkn0w-{0}-x50k2yxiji-x50k2yxiji.gz
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\gjvdsp4iml-{0}-lt4fflay3w-lt4fflay3w.gz
 C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\hag2pev20n-{0}-evzlk200h2-evzlk200h2.gz
+C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\js9wtyuiwz-{0}-eoeyctmpym-eoeyctmpym.gz
+C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\9nhcqfmnfx-{0}-zlih16g233-zlih16g233.gz
+C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\qy0mau9pdi-{0}-27egk7nmvu-27egk7nmvu.gz
+C:\Users\User\WebUploadFile\CreativeVault\src\Web\obj\Debug\net10.0\compressed\93fjkwd8yr-{0}-juq19mmsnq-juq19mmsnq.gz

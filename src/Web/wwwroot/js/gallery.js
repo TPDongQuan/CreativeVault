@@ -108,9 +108,9 @@ function renderPhoto(item) {
   overlay.append(el('h3', '', item.title), el('span', 'meta', formatDate(item.createdAt)));
 
   card.append(img, deleteButton(item), overlay);
-  card.addEventListener('click', () => openLightbox(item));
+  card.addEventListener('click', () => openViewer(item));
   card.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') openLightbox(item);
+    if (event.key === 'Enter') openViewer(item);
   });
   return card;
 }
@@ -249,19 +249,11 @@ async function removeItem(item) {
 
 /* ---------- lightbox ---------- */
 
-function openLightbox(item) {
-  lightboxImg.src = item.fileUrl;
-  lightboxImg.alt = item.title;
-  lightboxCaption.textContent = item.description
-    ? `${item.title} · ${item.description}`
-    : item.title;
-  lightbox.showModal();
-}
+/* ---------- trang xem chi tiết ---------- */
 
-document.getElementById('close-lightbox').addEventListener('click', () => lightbox.close());
-lightbox.addEventListener('click', (event) => {
-  if (event.target === lightbox) lightbox.close();
-});
+function openViewer(item) {
+  location.href = `item.html?id=${item.id}`;
+}
 
 /* ---------- upload dialog ---------- */
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem chi tiết · CreativeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/viewer.css">
+</head>
+<body data-type="Image">
+  <div class="viewer">
+    <header class="v-top">
+      <a class="icon-btn" id="back" href="anh.html" aria-label="Quay lại"><span data-icon="back"></span></a>
+      <div class="v-title">
+        <h1 id="v-title">Đang tải...</h1>
+        <p id="v-meta"></p>
+      </div>
+      <a class="tool" id="download" href="#" download hidden>
+        <span data-icon="download" data-size="18"></span><span>Tải về</span>
+      </a>
+    </header>
+
+    <div class="v-stage" id="stage">
+      <img id="photo" alt="" draggable="false">
+      <p class="v-msg" id="msg">Đang tải ảnh...</p>
+    </div>
+
+    <footer class="v-bar">
+      <div class="v-group">
+        <button class="tool" id="zoom-out" type="button" title="Thu nhỏ (-)" aria-label="Thu nhỏ"><span data-icon="zoomOut"></span></button>
+        <span class="zoom-label" id="zoom-label">100%</span>
+        <button class="tool" id="zoom-in" type="button" title="Phóng to (+)" aria-label="Phóng to"><span data-icon="zoomIn"></span></button>
+        <button class="tool" id="fit" type="button" title="Vừa khung (0)"><span data-icon="fit" data-size="18"></span><span>Vừa khung</span></button>
+        <button class="tool" id="actual" type="button" title="Kích thước thật (1)">1:1</button>
+      </div>
+
+      <div class="v-group">
+        <button class="tool" id="rotate-left" type="button" title="Xoay trái (Shift+R)" aria-label="Xoay trái"><span data-icon="rotateCcw"></span></button>
+        <button class="tool" id="rotate-right" type="button" title="Xoay phải (R)" aria-label="Xoay phải"><span data-icon="rotateCw"></span></button>
+      </div>
+
+      <div class="v-group sliders">
+        <label class="slider" title="Độ sáng">
+          <span data-icon="sun" data-size="18"></span>
+          <input id="brightness" type="range" min="50" max="200" value="100" aria-label="Độ sáng">
+          <output id="brightness-value">100%</output>
+        </label>
+        <label class="slider" title="Độ tương phản">
+          <span data-icon="contrast" data-size="18"></span>
+          <input id="contrast" type="range" min="50" max="200" value="100" aria-label="Độ tương phản">
+          <output id="contrast-value">100%</output>
+        </label>
+      </div>
+
+      <button class="tool" id="reset" type="button">Đặt lại</button>
+    </footer>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/viewer.js"></script>
+</body>
+</html>

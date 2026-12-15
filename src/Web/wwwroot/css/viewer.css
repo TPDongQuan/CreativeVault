@@ -1,0 +1,161 @@
+.viewer {
+  --v-bg: #0b0d1a;
+  --v-panel: rgba(255, 255, 255, 0.07);
+  --v-line: rgba(255, 255, 255, 0.12);
+  --v-text: #eceefb;
+  --v-muted: #9ca1c0;
+
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--v-bg);
+  color: var(--v-text);
+}
+
+/* ---------- thanh trên ---------- */
+
+.v-top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--v-line);
+}
+.v-top .icon-btn {
+  flex: none;
+  color: inherit;
+  text-decoration: none;
+  background: var(--v-panel);
+  border-color: var(--v-line);
+}
+.v-title { flex: 1; min-width: 0; }
+.v-title h1 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v-title p {
+  font-size: 0.8rem;
+  color: var(--v-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- khung xem ---------- */
+
+.v-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.v-stage.dragging { cursor: grabbing; }
+.v-stage:not(.ready) #photo { visibility: hidden; }
+
+#photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  -webkit-user-drag: none;
+}
+#photo.smooth { transition: transform 0.25s ease; }
+
+.v-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--v-muted);
+  pointer-events: none;
+}
+
+/* ---------- thanh công cụ ---------- */
+
+.v-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 0.9rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--v-line);
+}
+
+.v-group {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 14px;
+  background: var(--v-panel);
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.tool:hover { background: rgba(255, 255, 255, 0.12); }
+.v-bar > .tool,
+.v-top > .tool {
+  background: var(--v-panel);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+}
+
+.zoom-label {
+  min-width: 3.6rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  color: var(--v-muted);
+}
+.slider input { width: 120px; accent-color: var(--accent); cursor: pointer; }
+.slider output {
+  min-width: 3rem;
+  font-size: 0.8rem;
+  color: var(--v-text);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .v-bar { gap: 0.5rem; padding: 0.6rem 0.75rem; }
+  .v-group.sliders { flex: 1 1 100%; min-width: 0; justify-content: space-between; }
+  .slider { flex: 1 1 0; min-width: 0; padding: 0 0.4rem; gap: 0.4rem; }
+  .slider input { flex: 1 1 0; min-width: 0; width: 0; }
+  .slider output { min-width: 2.6rem; text-align: right; }
+  .tool span:not([data-icon]) { font-size: 0.8rem; }
+}
