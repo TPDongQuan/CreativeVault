@@ -28,6 +28,20 @@
       <p class="v-msg" id="msg">Đang tải ảnh...</p>
     </div>
 
+    <div class="v-enhance">
+      <select id="enhance-mode" aria-label="Kiểu làm rõ">
+        <option value="drawing">Tranh nét (bút chì, mực)</option>
+        <option value="photo">Ảnh thường</option>
+      </select>
+      <button class="tool accent" id="enhance" type="button" title="Làm rõ ảnh bằng dịch vụ AI">
+        <span data-icon="zap" data-size="18"></span><span id="enhance-label">Làm rõ</span>
+      </button>
+      <div class="v-group" id="compare-group" hidden>
+        <button class="tool" id="show-original" type="button" title="Xem ảnh gốc (C)">Gốc</button>
+        <button class="tool" id="show-enhanced" type="button" title="Xem ảnh đã làm rõ (C)">Đã làm rõ</button>
+      </div>
+    </div>
+
     <footer class="v-bar">
       <div class="v-group">
         <button class="tool" id="zoom-out" type="button" title="Thu nhỏ (-)" aria-label="Thu nhỏ"><span data-icon="zoomOut"></span></button>
@@ -58,6 +72,8 @@
       <button class="tool" id="reset" type="button">Đặt lại</button>
     </footer>
   </div>
+
+  <div id="toast" class="toast" role="status"></div>
 
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>

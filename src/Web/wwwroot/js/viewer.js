@@ -8,6 +8,7 @@ Object.assign(ICONS, {
   sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
   contrast: '<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
 });
 
 document.querySelectorAll('[data-icon]').forEach((node) => {
@@ -20,6 +21,14 @@ const msg = document.getElementById('msg');
 const zoomLabel = document.getElementById('zoom-label');
 const brightness = document.getElementById('brightness');
 const contrast = document.getElementById('contrast');
+const toastBox = document.getElementById('toast');
+const enhanceBtn = document.getElementById('enhance');
+const enhanceLabel = document.getElementById('enhance-label');
+const enhanceMode = document.getElementById('enhance-mode');
+const compareGroup = document.getElementById('compare-group');
+const showOriginalBtn = document.getElementById('show-original');
+const showEnhancedBtn = document.getElementById('show-enhanced');
+const downloadLink = document.getElementById('download');
 
 const MIN_SCALE = 0.05;
 const MAX_SCALE = 16;
@@ -27,6 +36,9 @@ const MAX_SCALE = 16;
 // rot cộng dồn (90, 180, 270, 360...) để hiệu ứng xoay luôn đi cùng một chiều
 const view = { scale: 1, x: 0, y: 0, rot: 0, fit: true };
 let natural = { w: 0, h: 0 };
+let item = null;            // dữ liệu mục đang xem
+let showing = 'original';   // 'original' hoặc 'enhanced'
+let toastTimer;
 
 /* ---------- helpers ---------- */
 
@@ -42,6 +54,15 @@ function formatDate(iso) {
 function showMessage(text) {
   msg.textContent = text;
   msg.hidden = false;
+}
+
+function toast(text, isError = false) {
+  toastBox.textContent = text;
+  toastBox.className = `toast show${isError ? ' error' : ''}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastBox.className = 'toast';
+  }, 4000);
 }
 
 /* ---------- vị trí, phóng to, xoay ---------- */
@@ -215,6 +236,10 @@ document.addEventListener('keydown', (event) => {
     case 'R':
       rotate(event.shiftKey ? -1 : 1);
       break;
+    case 'c':
+    case 'C':
+      showVersion(showing === 'enhanced' ? 'original' : 'enhanced');
+      break;
     case 'Escape':
       location.href = document.getElementById('back').href;
       break;
@@ -226,6 +251,95 @@ new ResizeObserver(() => {
   if (view.fit) fitView(false);
 }).observe(stage);
 
+/* ---------- hiển thị ảnh, gốc và đã làm rõ ---------- */
+
+function currentUrl() {
+  return showing === 'enhanced' && item.enhancedUrl ? item.enhancedUrl : item.fileUrl;
+}
+
+function updateVersionUi() {
+  compareGroup.hidden = !item.enhancedUrl;
+  showOriginalBtn.classList.toggle('active', showing === 'original');
+  showEnhancedBtn.classList.toggle('active', showing === 'enhanced');
+  enhanceLabel.textContent = item.enhancedUrl ? 'Làm rõ lại' : 'Làm rõ';
+
+  const ext = currentUrl().split('?')[0].split('.').pop();
+  const suffix = showing === 'enhanced' ? ' (đã làm rõ)' : '';
+  downloadLink.href = currentUrl();
+  downloadLink.download = `${item.title}${suffix}.${ext}`;
+}
+
+// Nạp ảnh vào khung. keepView = true: giữ nguyên vị trí và độ phóng to đang xem.
+async function showImage(url, keepView) {
+  const probe = new Image();
+  probe.src = url;
+  try {
+    await probe.decode();
+  } catch {
+    showMessage('Không tải được ảnh này.');
+    return false;
+  }
+
+  const old = natural;
+  natural = { w: probe.naturalWidth, h: probe.naturalHeight };
+  photo.src = url;
+  photo.style.width = `${natural.w}px`;
+  photo.style.height = `${natural.h}px`;
+  msg.hidden = true;
+
+  if (keepView && old.w && !view.fit) {
+    // Hai bản có thể khác số điểm ảnh (ảnh lớn bị thu nhỏ): giữ nguyên kích thước hiển thị.
+    view.scale *= old.w / natural.w;
+    commit(false);
+  } else {
+    fitView(false);
+  }
+  stage.classList.add('ready');
+  return true;
+}
+
+async function showVersion(which) {
+  if (!item || which === showing) return;
+  if (which === 'enhanced' && !item.enhancedUrl) return;
+  showing = which;
+  updateVersionUi();
+  await showImage(currentUrl(), true);
+}
+
+showOriginalBtn.addEventListener('click', () => showVersion('original'));
+showEnhancedBtn.addEventListener('click', () => showVersion('enhanced'));
+
+/* ---------- làm rõ ảnh ---------- */
+
+async function enhance() {
+  if (!item) return;
+  enhanceBtn.disabled = true;
+  enhanceBtn.classList.add('busy');
+  enhanceLabel.textContent = 'Đang làm rõ...';
+  try {
+    const res = await fetch(
+      `/api/media/${encodeURIComponent(item.id)}/enhance?mode=${encodeURIComponent(enhanceMode.value)}`,
+      { method: 'POST' }
+    );
+    if (!res.ok) throw new Error(await errorText(res));
+    const data = await res.json();
+
+    item.enhancedUrl = data.enhancedUrl;
+    showing = 'enhanced';
+    updateVersionUi();
+    await showImage(item.enhancedUrl, true);
+    toast('Đã làm rõ. Nhấn C để so sánh với ảnh gốc.');
+  } catch (err) {
+    toast(err.message, true);
+  } finally {
+    enhanceBtn.disabled = false;
+    enhanceBtn.classList.remove('busy');
+    updateVersionUi();
+  }
+}
+
+enhanceBtn.addEventListener('click', enhance);
+
 /* ---------- tải dữ liệu ---------- */
 
 async function load() {
@@ -235,7 +349,6 @@ async function load() {
     return;
   }
 
-  let item;
   try {
     const res = await fetch(`/api/media/${encodeURIComponent(id)}`);
     if (!res.ok) {
@@ -265,23 +378,13 @@ async function load() {
   back.href = page.href;
   back.title = `Quay lại ${page.label}`;
 
-  const download = document.getElementById('download');
-  const ext = item.fileUrl.split('?')[0].split('.').pop();
-  download.href = item.fileUrl;
-  download.download = `${item.title}.${ext}`;
-  download.hidden = false;
+  // Tranh vẽ mặc định dùng kiểu "drawing", ảnh dùng "photo".
+  enhanceMode.value = item.type === 'Drawing' ? 'drawing' : 'photo';
 
+  downloadLink.hidden = false;
   photo.alt = item.title;
-  photo.addEventListener('load', () => {
-    natural = { w: photo.naturalWidth, h: photo.naturalHeight };
-    photo.style.width = `${natural.w}px`;
-    photo.style.height = `${natural.h}px`;
-    msg.hidden = true;
-    fitView(false);
-    stage.classList.add('ready');
-  });
-  photo.addEventListener('error', () => showMessage('Không tải được ảnh này.'));
-  photo.src = item.fileUrl;
+  updateVersionUi();
+  await showImage(item.fileUrl, false);
 }
 
 load();

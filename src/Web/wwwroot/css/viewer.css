@@ -159,3 +159,43 @@
   .slider output { min-width: 2.6rem; text-align: right; }
   .tool span:not([data-icon]) { font-size: 0.8rem; }
 }
+
+
+/* ---------- làm rõ ảnh ---------- */
+
+.v-enhance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.6rem 1rem 0;
+  border-top: 1px solid var(--v-line);
+}
+.v-enhance + .v-bar { border-top: 0; padding-top: 0.5rem; }
+
+.v-enhance select {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--v-line);
+  border-radius: 12px;
+  background: var(--v-panel);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.v-enhance select option { background: #1b1e36; color: #eceefb; }
+
+.tool.accent {
+  padding: 0.6rem 1rem;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.tool.accent:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); filter: brightness(1.12); }
+.tool:disabled { opacity: 0.65; cursor: wait; }
+.tool.busy .icon { animation: v-spin 1s linear infinite; }
+@keyframes v-spin { to { transform: rotate(360deg); } }
+
+.tool.active { background: rgba(255, 255, 255, 0.2); }
+#compare-group .tool { padding: 0.45rem 0.85rem; }
