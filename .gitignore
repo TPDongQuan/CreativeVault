@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Dữ liệu cục bộ, không đưa lên Git
+*.db
+*.db-shm
+*.db-wal
+uploads/
+samples/
+
+# Khoá bí mật và cấu hình cục bộ
+.env
+appsettings.Development.json
+
+# Công cụ
+.vs/
+Thumbs.db
