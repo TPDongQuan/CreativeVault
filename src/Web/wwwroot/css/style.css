@@ -459,3 +459,18 @@ input, textarea, button, select { font: inherit; color: inherit; }
   .btn.primary { margin-left: auto; }
   .content { padding: 1rem; }
 }
+
+
+/* nhạc: nhãn số liệu và nút phân tích */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.track-actions { display: flex; align-items: center; gap: 0.4rem; }
+.track-foot .analyze { width: 34px; height: 34px; color: var(--muted); text-decoration: none; }
+.track-foot .analyze:hover { color: var(--accent); border-color: var(--accent); }

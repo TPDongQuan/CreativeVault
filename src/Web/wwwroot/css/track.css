@@ -1,0 +1,134 @@
+/* Trang phân tích nhạc (track.html). Dùng chung biến màu của style.css. */
+
+.t-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1.25rem;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.t-top .icon-btn { flex: none; color: inherit; text-decoration: none; }
+.t-title { min-width: 0; }
+.t-title h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t-title p { font-size: 0.82rem; color: var(--muted); }
+
+.t-main {
+  display: grid;
+  gap: 1.1rem;
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+.t-msg { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+
+.t-card {
+  padding: 1.25rem;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.t-card audio { display: block; width: 100%; }
+
+/* ---------- đường cong độ to ---------- */
+
+.timeline { margin-top: 1.1rem; }
+.tl-label { margin-bottom: 0.4rem; font-size: 0.8rem; font-weight: 500; }
+.tl-label span { color: var(--muted); font-weight: 400; }
+
+.tl-track {
+  height: 88px;
+  padding: 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  cursor: pointer;
+  outline-offset: 2px;
+}
+.tl-inner { position: relative; height: 100%; }
+.tl-bars { display: flex; align-items: flex-end; gap: 2px; height: 100%; }
+.tl-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  opacity: 0.8;
+  transition: opacity 0.15s;
+}
+.tl-track:hover .tl-bar { opacity: 1; }
+.tl-head {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--text);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+.tl-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.t-notes { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); }
+.t-notes summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.t-notes p { margin-top: 0.4rem; white-space: pre-wrap; }
+
+/* ---------- số liệu ---------- */
+
+.t-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem 1rem;
+}
+.t-head h2 { font-size: 1.15rem; }
+.t-sub { font-size: 0.85rem; color: var(--muted); }
+.a-empty { margin-top: 1rem; color: var(--muted); }
+
+.a-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+}
+.metric {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.m-label { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.m-value { margin-top: 0.2rem; line-height: 1.25; }
+.m-value strong { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.m-value span { font-size: 0.85rem; color: var(--muted); }
+.m-hint { margin-top: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+.metric.warn { border-color: var(--danger); }
+.metric.warn .m-value strong { color: var(--danger); }
+
+.a-note { margin-top: 1rem; font-size: 0.8rem; color: var(--muted); }
+
+.btn.busy .icon { animation: t-spin 1s linear infinite; }
+@keyframes t-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .t-top { padding: 0.7rem 1rem; }
+  .t-main { padding: 1rem 1rem 2.5rem; }
+  .a-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-value strong { font-size: 1.35rem; }
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phân tích nhạc · CreativeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/track.css">
+</head>
+<body data-type="Music" class="track-page">
+  <header class="t-top">
+    <a class="icon-btn" id="back" href="nhac.html" aria-label="Quay lại danh sách nhạc" title="Quay lại"><span data-icon="back"></span></a>
+    <div class="t-title">
+      <h1 id="t-title">Đang tải...</h1>
+      <p id="t-meta"></p>
+    </div>
+  </header>
+
+  <main class="t-main">
+    <p class="t-msg" id="msg" hidden></p>
+
+    <section class="t-card" id="player-card" hidden>
+      <audio id="audio" controls preload="metadata"></audio>
+
+      <div class="timeline" id="timeline" hidden>
+        <div class="tl-label">Độ to theo thời gian <span>(bấm vào để nghe đoạn đó)</span></div>
+        <div class="tl-track" id="tl-track" role="slider" aria-label="Vị trí trong bài" tabindex="0">
+          <div class="tl-inner" id="tl-inner">
+            <div class="tl-bars" id="tl-bars"></div>
+            <div class="tl-head" id="tl-head"></div>
+          </div>
+        </div>
+        <div class="tl-times"><span>0:00</span><span id="tl-end"></span></div>
+      </div>
+
+      <details class="t-notes" id="t-notes" hidden>
+        <summary>Lời / ý đồ sáng tác</summary>
+        <p id="t-notes-text"></p>
+      </details>
+    </section>
+
+    <section class="t-card" id="analysis-card" hidden>
+      <div class="t-head">
+        <div>
+          <h2>Phân tích âm thanh</h2>
+          <p class="t-sub" id="a-sub"></p>
+        </div>
+        <button class="btn primary" id="analyze" type="button">
+          <span data-icon="zap" data-size="18"></span><span id="analyze-label">Phân tích</span>
+        </button>
+      </div>
+
+      <p class="a-empty" id="a-empty">Bài này chưa được phân tích. Bấm "Phân tích" để đo nhịp độ, tông, độ to và độ sáng âm sắc. Lần đầu có thể mất 10 đến 30 giây.</p>
+      <div class="a-grid" id="a-grid" hidden></div>
+      <p class="a-note" id="a-note" hidden>Đây là số liệu ước lượng tự động từ file âm thanh. Tempo có thể bị tính gấp đôi hoặc một nửa, và tông dễ nhầm với tông song song (ví dụ C trưởng và A thứ). Hãy dùng để tham khảo, tai bạn vẫn là thước đo chính.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/track.js"></script>
+</body>
+</html>

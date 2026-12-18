@@ -38,6 +38,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapMediaEndpoints();
 app.MapEnhanceEndpoints();
+app.MapAnalyzeEndpoints();
 app.MapGet("/db-check", async (AppDbContext db) => new { count = await db.MediaItems.CountAsync() });
 
 app.MapGet("/storage-check", async (IStorageService storage) =>

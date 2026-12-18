@@ -189,9 +189,33 @@ function renderTrack(item) {
   const progress = el('div', 'progress');
   progress.append(seek, time);
 
+   // Nhãn nhịp độ và tông nếu bài đã được phân tích.
+  let analysis = null;
+  try {
+    analysis = typeof item.analysisJson === 'string' ? JSON.parse(item.analysisJson) : item.analysisJson;
+  } catch {
+    analysis = null;
+  }
+  if (analysis && analysis.tempoBpm) {
+    const chips = el('div', 'chips');
+    chips.append(el('span', 'chip', `${Math.round(analysis.tempoBpm)} BPM`));
+    if (analysis.key) {
+      chips.append(el('span', 'chip', `${analysis.key} ${analysis.mode === 'minor' ? 'thứ' : 'trưởng'}`));
+    }
+    body.append(chips);
+  }
+
+  const analyzeLink = el('a', 'icon-btn analyze');
+  analyzeLink.href = `track.html?id=${item.id}`;
+  analyzeLink.title = 'Phân tích âm thanh';
+  analyzeLink.setAttribute('aria-label', `Phân tích ${item.title}`);
+  analyzeLink.innerHTML = icon('chart', 18);
+
+  const actions = el('div', 'track-actions');
+  actions.append(analyzeLink, deleteButton(item));
+
   const foot = el('div', 'track-foot');
-  foot.append(el('span', 'meta', `${formatDate(item.createdAt)} · ${formatSize(item.sizeBytes)}`));
-  foot.append(deleteButton(item));
+  foot.append(el('span', 'meta', `${formatDate(item.createdAt)} · ${formatSize(item.sizeBytes)}`), actions);
 
   body.append(progress, foot);
   card.append(cover, body);
@@ -247,7 +271,6 @@ async function removeItem(item) {
   }
 }
 
-/* ---------- lightbox ---------- */
 
 /* ---------- trang xem chi tiết ---------- */
 
