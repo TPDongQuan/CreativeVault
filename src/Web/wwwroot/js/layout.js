@@ -1,4 +1,21 @@
+// Phiên đăng nhập hết hạn khi đang mở trang: mọi lời gọi /api bị 401 thì chuyển về trang đăng nhập.
+const originalFetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const res = await originalFetch(...args);
+  if (res.status === 401 && !location.pathname.endsWith('/login.html')) {
+    location.href = '/login.html?next=' + encodeURIComponent(location.pathname + location.search);
+  }
+  return res;
+};
+
+document.addEventListener('click', async (event) => {
+  if (!event.target.closest('#logout')) return;
+  await originalFetch('/api/auth/logout', { method: 'POST' });
+  location.href = '/login.html';
+});
+
 const ICONS = {
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
   pencil: '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
   music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
@@ -73,6 +90,7 @@ function buildLayout(type) {
       </div>
       <nav class="nav">${nav}</nav>
       <p class="sidebar-note">Kho lưu trữ cá nhân cho ảnh, tranh vẽ và nhạc tự sáng tác.</p>
+      <button class="nav-link logout-btn" id="logout" type="button">${icon('logout')}<span>Đăng xuất</span></button>
     </aside>
     <div class="scrim" id="scrim"></div>
 

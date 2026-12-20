@@ -2,11 +2,19 @@ using Microsoft.EntityFrameworkCore;
 using Web.Data;
 using Web.Services;using Web.Endpoints;
 using Web.Services;
+
+if (args.Contains("--set-password"))
+{
+    Environment.ExitCode = PasswordTool.Run();
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 60 * 1024 * 1024);
 
 builder.Services.AddHttpClient();
+builder.Services.AddAppAuth();
 builder.Services.AddTransient<AiKeyHandler>();
 builder.Services.ConfigureHttpClientDefaults(b => b.AddHttpMessageHandler<AiKeyHandler>());
 if (string.IsNullOrWhiteSpace(builder.Configuration["Storage:ConnectionString"]))
@@ -19,6 +27,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 var app = builder.Build();
+app.UseAuthGate();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -42,6 +51,7 @@ app.MapMediaEndpoints();
 app.MapEnhanceEndpoints();
 app.MapAnalyzeEndpoints();
 app.MapReviewEndpoints();
+app.MapAuthEndpoints();
 app.MapGet("/db-check", async (AppDbContext db) => new { count = await db.MediaItems.CountAsync() });
 
 app.MapGet("/storage-check", async (IStorageService storage) =>

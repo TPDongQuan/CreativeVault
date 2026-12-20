@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Đăng nhập · CreativeVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand">
+      <span class="brand-mark">CV</span>
+      <span class="brand-name">CreativeVault</span>
+    </div>
+    <h1>Đăng nhập</h1>
+    <p class="login-sub">Kho lưu trữ riêng cho ảnh, tranh vẽ và nhạc của bạn.</p>
+
+    <form id="login-form" novalidate>
+      <label class="field">Tên đăng nhập
+        <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus>
+      </label>
+      <label class="field">Mật khẩu
+        <input id="password" name="password" type="password" autocomplete="current-password">
+      </label>
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <button class="btn primary" id="login-btn" type="submit">Đăng nhập</button>
+    </form>
+  </main>
+  <script src="js/login.js"></script>
+</body>
+</html>

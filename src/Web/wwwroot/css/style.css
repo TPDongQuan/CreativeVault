@@ -474,3 +474,8 @@ input, textarea, button, select { font: inherit; color: inherit; }
 .track-actions { display: flex; align-items: center; gap: 0.4rem; }
 .track-foot .analyze { width: 34px; height: 34px; color: var(--muted); text-decoration: none; }
 .track-foot .analyze:hover { color: var(--accent); border-color: var(--accent); }
+
+
+/* ---------- nút đăng xuất trong thanh bên ---------- */
+
+button.nav-link { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
