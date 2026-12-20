@@ -16,7 +16,7 @@ public static class AnalyzeEndpoints
         Results.Json(new { error = message }, statusCode: status);
 
     // Lấy câu báo lỗi từ phản hồi của dịch vụ Python: {"detail": "..."}.
-    private static async Task<string> ReadDetailAsync(HttpResponseMessage response)
+    internal static async Task<string> ReadDetailAsync(HttpResponseMessage response)
     {
         var body = await response.Content.ReadAsStringAsync();
         try
@@ -92,6 +92,7 @@ public static class AnalyzeEndpoints
             return Error("Dịch vụ AI trả về dữ liệu không hợp lệ.", 502);
         }
 
+        json = ReviewEndpoints.KeepReview(item.AnalysisJson, json);
         item.AnalysisJson = json;
         await db.SaveChangesAsync();
 

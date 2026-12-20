@@ -57,6 +57,30 @@
       <div class="a-grid" id="a-grid" hidden></div>
       <p class="a-note" id="a-note" hidden>Đây là số liệu ước lượng tự động từ file âm thanh. Tempo có thể bị tính gấp đôi hoặc một nửa, và tông dễ nhầm với tông song song (ví dụ C trưởng và A thứ). Hãy dùng để tham khảo, tai bạn vẫn là thước đo chính.</p>
     </section>
+  <section class="t-card" id="review-card" hidden>
+      <div class="t-head">
+        <div>
+          <h2>Nhận xét của AI</h2>
+          <p class="t-sub">Một mô hình ngôn ngữ đọc số liệu ở trên rồi viết nhận xét. Nó không nghe được bài nhạc.</p>
+        </div>
+        <button class="btn primary" id="review" type="button">
+          <span data-icon="spark" data-size="18"></span><span id="review-label">Viết nhận xét</span>
+        </button>
+      </div>
+
+      <label class="r-opt" id="r-opt" hidden>
+        <input type="checkbox" id="r-notes">
+        <span>Gửi kèm lời / ý đồ sáng tác</span>
+      </label>
+      <p class="r-warn">Số liệu (và ghi chú, nếu bạn chọn gửi kèm) được gửi qua OpenRouter tới nhà cung cấp model miễn phí. Họ có thể lưu lại hoặc dùng để huấn luyện. Mỗi lần bấm tốn một trong 50 lượt miễn phí mỗi ngày.</p>
+
+      <p class="r-error" id="r-error" role="alert" hidden></p>
+      <p class="a-empty" id="r-empty">Chưa có nhận xét cho bài này.</p>
+      <div class="r-body" id="r-body" hidden>
+        <div class="r-text" id="r-text"></div>
+        <p class="r-meta" id="r-meta"></p>
+      </div>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status"></div>

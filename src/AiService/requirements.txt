@@ -4,3 +4,4 @@ python-multipart
 numpy
 opencv-python-headless
 librosa
+requests

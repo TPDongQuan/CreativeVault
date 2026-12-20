@@ -1,8 +1,13 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
+import image_enhance
+import llm_review
+
 from fastapi.responses import Response
+from pydantic import BaseModel
 
 import audio_analyze
 import image_enhance
+import llm_review
 
 app = FastAPI()
 
@@ -44,3 +49,17 @@ def analyze_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail=str(err))
     except audio_analyze.ToolMissingError as err:
         raise HTTPException(status_code=500, detail=str(err))
+
+class ReviewRequest(BaseModel):
+    title: str = ""
+    notes: str | None = None
+    analysis: dict
+
+
+@app.post("/review-music")
+def review_music(body: ReviewRequest):
+    """Nhận số liệu phân tích của một bài nhạc, nhờ LLM viết nhận xét. Trả về {"text", "model"}."""
+    try:
+        return llm_review.review(body.title, body.notes, body.analysis)
+    except llm_review.ReviewError as err:
+        raise HTTPException(status_code=err.status, detail=str(err))

@@ -1,6 +1,7 @@
 Object.assign(ICONS, {
   back: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
   zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>',
 });
 
 document.querySelectorAll('[data-icon]').forEach((node) => {
@@ -24,6 +25,16 @@ const tlBars = $('tl-bars');
 const tlHead = $('tl-head');
 const tlEnd = $('tl-end');
 const toastBox = $('toast');
+const reviewCard = $('review-card');
+const reviewBtn = $('review');
+const reviewLabel = $('review-label');
+const reviewOpt = $('r-opt');
+const reviewNotes = $('r-notes');
+const reviewError = $('r-error');
+const reviewEmpty = $('r-empty');
+const reviewBody = $('r-body');
+const reviewText = $('r-text');
+const reviewMeta = $('r-meta');
 
 let item = null;       // dữ liệu bài nhạc đang xem
 let analysis = null;   // kết quả phân tích, null nếu chưa có
@@ -231,6 +242,7 @@ audio.addEventListener('seeked', updatePlayhead);
 /* ---------- hiển thị kết quả ---------- */
 
 function showAnalysis() {
+  showReview();
   const has = Boolean(analysis);
   grid.hidden = !has;
   note.hidden = !has;
@@ -268,6 +280,86 @@ async function analyze() {
 }
 
 analyzeBtn.addEventListener('click', analyze);
+
+/* ---------- tải dữ liệu ---------- */
+
+/* ---------- nhận xét của AI ---------- */
+
+const REVIEW_HEADS = /^(tổng quan|điểm tốt|gợi ý cải thiện)\s*:\s*(.*)$/i;
+
+// Chữ do LLM viết nên dọn dấu markdown nếu model lỡ dùng, rồi tách thành tiêu đề và đoạn văn.
+function reviewNodes(text) {
+  const nodes = [];
+  for (const raw of String(text || '').split(/\n+/)) {
+    const line = raw.replace(/\*\*/g, '').replace(/^[#*\-•\s]+/, '').trim();
+    if (!line) continue;
+    const head = REVIEW_HEADS.exec(line);
+    if (head) {
+      nodes.push(el('h3', 'r-h', head[1].charAt(0).toUpperCase() + head[1].slice(1).toLowerCase()));
+      if (head[2]) nodes.push(el('p', '', head[2]));
+    } else {
+      nodes.push(el('p', '', line));
+    }
+  }
+  return nodes;
+}
+
+function showReviewError(text) {
+  reviewError.textContent = text || '';
+  reviewError.hidden = !text;
+}
+
+function showReview() {
+  reviewCard.hidden = !analysis;
+  if (!analysis) return;
+
+  const review = analysis.review;
+  reviewOpt.hidden = !(item && item.notes);
+  reviewEmpty.hidden = Boolean(review);
+  reviewBody.hidden = !review;
+  reviewLabel.textContent = review ? 'Viết lại nhận xét' : 'Viết nhận xét';
+  if (!review) return;
+
+  reviewText.replaceChildren(...reviewNodes(review.text));
+  reviewMeta.textContent = [
+    `Model: ${review.model || 'không rõ'}`,
+    review.createdAt ? formatDate(review.createdAt) : '',
+    review.includedNotes ? 'Đã gửi kèm ghi chú' : 'Không gửi ghi chú',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+async function writeReview() {
+  if (!analysis) return;
+  reviewBtn.disabled = true;
+  reviewBtn.classList.add('busy');
+  reviewLabel.textContent = 'Đang viết...';
+  showReviewError('');
+  try {
+    const res = await fetch(`/api/media/${encodeURIComponent(item.id)}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ includeNotes: !reviewOpt.hidden && reviewNotes.checked }),
+    });
+    if (!res.ok) throw new Error(await errorText(res));
+    const data = parseAnalysis(await res.json());
+    if (!data || !data.review) throw new Error('Nhận xét trả về không hợp lệ.');
+    analysis = data;
+    showReview();
+    toast('Đã viết xong nhận xét.');
+  } catch (err) {
+    // Lỗi của OpenRouter khá dài và có hướng xử lý, nên giữ lại trong khung thay vì chỉ báo thoáng qua.
+    showReviewError(err instanceof TypeError ? 'Không kết nối được máy chủ.' : err.message);
+    toast('Chưa viết được nhận xét.', true);
+  } finally {
+    reviewBtn.disabled = false;
+    reviewBtn.classList.remove('busy');
+    reviewLabel.textContent = analysis && analysis.review ? 'Viết lại nhận xét' : 'Viết nhận xét';
+  }
+}
+
+reviewBtn.addEventListener('click', writeReview);
 
 /* ---------- tải dữ liệu ---------- */
 
