@@ -1,8 +1,10 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import secrets
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 import image_enhance
 import llm_review
 
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 import audio_analyze
@@ -10,6 +12,29 @@ import image_enhance
 import llm_review
 
 app = FastAPI()
+
+# Các đường dẫn không cần khoá: kiểm tra sống và trang tài liệu (chỉ xem, không chạy gì).
+OPEN_PATHS = {"/health", "/docs", "/redoc", "/openapi.json"}
+
+
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    """Mọi yêu cầu khác phải gửi kèm đúng khoá X-API-Key (cùng giá trị AISERVICE_API_KEY trong .env)."""
+    if request.url.path in OPEN_PATHS:
+        return await call_next(request)
+    expected = llm_review.setting("AISERVICE_API_KEY")
+    if not expected:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Dịch vụ AI chưa có khoá. Thêm dòng AISERVICE_API_KEY=... vào tệp .env ở thư mục gốc dự án."},
+        )
+    given = request.headers.get("x-api-key", "")
+    if not secrets.compare_digest(given.encode("utf-8"), expected.encode("utf-8")):
+        return JSONResponse(
+            status_code=401,
+            content={"detail": "Thiếu hoặc sai khoá X-API-Key. Khoá AISERVICE_API_KEY trong .env phải trùng AiService:ApiKey trong user-secrets."},
+        )
+    return await call_next(request)
 
 @app.get("/health")
 def health():

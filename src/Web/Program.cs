@@ -7,6 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 60 * 1024 * 1024);
 
 builder.Services.AddHttpClient();
+builder.Services.AddTransient<AiKeyHandler>();
+builder.Services.ConfigureHttpClientDefaults(b => b.AddHttpMessageHandler<AiKeyHandler>());
 if (string.IsNullOrWhiteSpace(builder.Configuration["Storage:ConnectionString"]))
     builder.Services.AddSingleton<IStorageService, LocalStorageService>();
 else
