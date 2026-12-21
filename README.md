@@ -1,64 +1,126 @@
 # CreativeVault
 
-Personal website to store photos, hand-drawn artwork and original music, with AI help:
-image enhancement (OpenCV) and music feedback (audio features + LLM).
+A small personal website for storing photos, hand-drawn art and self-composed music, with AI helpers.
+It is a single-user app that runs on my own machine.
 
-## Architecture
-- `src/Web`: ASP.NET Core (C#). Serves html/css/js, REST API, talks to Blob Storage and DB.
-- `src/AiService`: Python FastAPI. Only called by `Web`, never by the browser.
-- Storage: Azure Blob Storage (files), SQLite in dev / Azure SQL in prod (metadata).
+- **Photos and drawings:** upload, browse, zoom, and sharpen them with an OpenCV-based enhancer (separate modes for photos and pencil or ink drawings).
+- **Music:** upload mp3, wav, m4a or mp4. The app measures tempo, key, loudness and brightness, then asks an LLM to write feedback from those numbers.
+- **Safe by default:** login, upload limits, and a shared key between the two services (see [Security](#security)).
 
-## Data model: MediaItem
-| Field | Notes |
-|---|---|
-| Id | Guid |
-| Type | Image, Drawing, Music |
-| Title, Description | Text |
-| OriginalBlob | Blob name of the uploaded file |
-| EnhancedBlob | Nullable. Enhanced image, saved as a new blob |
-| ContentType, SizeBytes | From upload |
-| Notes | Lyrics or composer intent (music only) |
-| AnalysisJson | Nullable. AI review, see below |
-| Status | Ready, Processing, Failed |
-| CreatedAt | UTC |
+## How it works
 
-## Web API
-| Route | Input | Output |
-|---|---|---|
-| POST /api/media | multipart: file, title, description, type, notes | MediaItem |
-| GET /api/media?type= | none | MediaItem[] |
-| GET /api/media/{id} | none | MediaItem + fileUrl + enhancedUrl |
-| DELETE /api/media/{id} | none | 204 |
-| POST /api/media/{id}/enhance | JSON flags: deskew, shadow, contrast, denoise, sharpen, upscale | enhancedUrl |
-| POST /api/media/{id}/analyze | none | AnalysisJson |
-
-## AI service API (header `X-API-Key` required except /health)
-| Route | Input | Output |
-|---|---|---|
-| GET /health | none | {"status":"ok"} |
-| POST /enhance-image | multipart: file, options (JSON) | image bytes |
-| POST /analyze-audio | multipart: file, notes | AnalysisJson |
-
-## AnalysisJson
-```json
-{
-  "summary": "string",
-  "strengths": ["string"],
-  "issues": ["string"],
-  "suggestions": ["string"],
-  "scores": { "mix": 0, "rhythm": 0, "structure": 0, "dynamics": 0 },
-  "features": {
-    "durationSec": 0, "bpm": 0, "key": "A minor",
-    "lufs": 0, "peakDb": 0, "dynamicRangeDb": 0
-  }
-}
+```mermaid
+flowchart LR
+  B["Browser<br/>HTML, CSS, JavaScript"] --> W["ASP.NET Core 10<br/>minimal APIs"]
+  W --> D[("SQLite")]
+  W --> F[("Local disk<br/>uploads folder")]
+  W -- "X-API-Key" --> P["FastAPI service<br/>OpenCV, ffmpeg, librosa"]
+  P --> O["OpenRouter<br/>LLM review"]
 ```
 
-## Limits
-- Image: jpg, png, webp, max 20 MB. Music: mp4, mp3, wav, m4a, max 50 MB.
-- Originals are never overwritten.
+| Part | Technology | Job |
+|---|---|---|
+| `src/Web` | ASP.NET Core 10 (C#), EF Core, SQLite | Pages, REST APIs, login, upload checks, file storage |
+| `src/Web/wwwroot` | Plain HTML, CSS, JavaScript | Gallery, image viewer, track page |
+| `src/AiService` | Python, FastAPI | Image enhancement, audio analysis, LLM review |
 
-## Run locally
-Requires .NET 10 SDK, Python 3.12, ffmpeg, Azure CLI.
-- AI service: `cd src/AiService`, create `.venv`, `pip install -r requirements.txt`, `uvicorn main:app --port 8000 --reload`
-- Web: `cd src/Web`, `dotnet run --urls http://localhost:5000`
+Audio numbers come from ffmpeg and librosa, not from an LLM. The LLM only writes the feedback text.
+By default it receives the title and the numbers. Your lyrics or notes are sent only if you tick the box on the track page.
+
+## Run it locally
+
+Tested on Windows with PowerShell.
+
+**Requirements:** .NET 10 SDK, Python 3.12 or newer, and `ffmpeg` on your `PATH`.
+
+1. **Install the Python packages**
+
+   ```powershell
+   python -m venv src\AiService\.venv
+   src\AiService\.venv\Scripts\python.exe -m pip install -r src\AiService\requirements.txt
+   ```
+
+2. **Create the `.env` file** in the repository root. Copy `.env.example` to `.env` and fill it in:
+
+   | Variable | Meaning |
+   |---|---|
+   | `AISERVICE_API_KEY` | A long random string. The web app and the Python service must use the same value. |
+   | `OPENROUTER_API_KEY` | Optional. Needed only for the music review. Get one at openrouter.ai. |
+   | `OPENROUTER_MODEL` | Optional. A model id such as one ending in `:free`. |
+
+   You can make a random value like this:
+
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | ForEach-Object { $_.ToString('x2') }) -join ''
+   ```
+
+3. **Give the same key to the web app** (stored outside the repository, in .NET user secrets):
+
+   ```powershell
+   dotnet user-secrets set "AiService:ApiKey" "<the same AISERVICE_API_KEY value>" --project src\Web
+   ```
+
+4. **Create your login.** The command asks for a user name and a password (at least 10 characters). Only a salted hash is stored.
+
+   ```powershell
+   dotnet run --project src\Web -- --set-password
+   ```
+
+5. **Start both services:**
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\dev.ps1
+   ```
+
+   Open http://localhost:5000 and sign in. The Python API docs are at http://localhost:8000/docs.
+
+> `.env`, the database (`creativevault.db`) and the `uploads` folder are ignored by git. Never commit them.
+
+## Security
+
+- **Login:** one account, stored as a PBKDF2-SHA256 hash in user secrets. The session cookie is HttpOnly and SameSite=Strict. Five wrong passwords from one address lock the login for 15 minutes.
+- **Default deny:** every page and API needs a session, except the login page and its static files.
+- **Service key:** the Python service rejects any request without the right `X-API-Key`. The web app adds the key only to requests going to the AI service.
+- **Upload checks:** size, file extension, the real content of the file (its first bytes), and text length. Stored files get random names, so a file name can never become a path.
+- **Secrets:** nothing secret is in the repository. A CI job fails if a local-only file or an OpenRouter key is committed.
+
+| Upload limits | Photos and drawings | Music |
+|---|---|---|
+| Size | 25 MB | 100 MB |
+| Types | jpg, jpeg, png, webp | mp3, wav, m4a, mp4 |
+
+Free OpenRouter models have rate limits (a 429 error means: wait and retry), and free providers may log prompts.
+
+## Tests and CI
+
+```powershell
+# Python service (needs ffmpeg)
+src\AiService\.venv\Scripts\python.exe -m pip install -r src\AiService\requirements-dev.txt
+cd src\AiService
+.venv\Scripts\python.exe -m pytest -q test_main.py
+
+# Web app
+dotnet build src\Web\Web.csproj
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push:
+1. builds the .NET app,
+2. runs the Python tests (API key, image enhancement, audio analysis, review errors),
+3. checks that no secrets or local-only files are tracked.
+
+## Project layout
+
+```
+CreativeVault/
+├─ src/
+│  ├─ Web/            ASP.NET Core app: Endpoints, Services, Data, Models, wwwroot (front end)
+│  └─ AiService/      FastAPI app: main.py, image_enhance.py, audio_analyze.py, llm_review.py, tests
+├─ .github/workflows/ CI
+├─ .env.example       Names of the settings the app reads
+└─ dev.ps1            Starts both services for development
+```
+
+## Status and plans
+
+Everything runs locally: files live on disk and metadata lives in SQLite, so this version is **not ready to be hosted as it is**.
+Planned for hosting on Azure: Blob Storage for files, Azure SQL for data, Key Vault for secrets, then deployment.

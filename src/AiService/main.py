@@ -57,7 +57,7 @@ def enhance_image(file: UploadFile = File(...), mode: str = "photo"):
         raise HTTPException(status_code=400, detail=str(err))
     return Response(content=result, media_type="image/jpeg")
 
-MAX_AUDIO_BYTES = 60 * 1024 * 1024
+MAX_AUDIO_BYTES = 100 * 1024 * 1024
 
 
 @app.post("/analyze-audio")
@@ -67,7 +67,7 @@ def analyze_audio(file: UploadFile = File(...)):
     if not data:
         raise HTTPException(status_code=400, detail="Tệp nhạc trống.")
     if len(data) > MAX_AUDIO_BYTES:
-        raise HTTPException(status_code=413, detail="Tệp nhạc quá lớn (tối đa 60 MB).")
+        raise HTTPException(status_code=413, detail="Tệp nhạc quá lớn (tối đa 100 MB).")
     try:
         return audio_analyze.analyze(data, file.filename or "")
     except audio_analyze.AudioError as err:
