@@ -28,6 +28,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 
 var app = builder.Build();
 app.UseAuthGate();
+app.UseUploadGuard();
 
 using (var scope = app.Services.CreateScope())
 {

@@ -1,5 +1,6 @@
 const TYPE = document.body.dataset.type;
 const PAGE = PAGES[TYPE];
+const MAX_MB = TYPE === 'Music' ? 100 : 25;
 
 buildLayout(TYPE);
 
@@ -19,6 +20,7 @@ const dropzone = document.getElementById('dropzone');
 const dropTitle = document.getElementById('drop-title');
 const dropHint = document.getElementById('drop-hint');
 const submitBtn = document.getElementById('submit-btn');
+const uploadError = document.getElementById('upload-error');
 
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -287,6 +289,7 @@ function updateDropzone() {
     ? `${formatSize(file.size)} · bấm để đổi tệp`
     : `hoặc bấm để chọn (${extensionsLabel(PAGE.accept)})`;
   dropzone.classList.toggle('has-file', Boolean(file));
+  showUploadError('');
   if (file && !titleInput.value) titleInput.value = file.name.replace(/\.[^.]+$/, '');
 }
 
@@ -306,8 +309,32 @@ fileInput.addEventListener('change', updateDropzone);
   dropzone.addEventListener(name, () => dropzone.classList.remove('dragging'))
 );
 
+function showUploadError(text) {
+  uploadError.textContent = text;
+  uploadError.hidden = !text;
+}
+
+function checkFile(file) {
+  if (!file) return 'Hãy chọn một tệp.';
+  const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!PAGE.accept.split(',').includes(ext)) {
+    return `Loại tệp không được hỗ trợ. Chỉ nhận: ${extensionsLabel(PAGE.accept)}.`;
+  }
+  if (file.size === 0) return 'Tệp rỗng.';
+  if (file.size > MAX_MB * 1024 * 1024) {
+    return `Tệp quá lớn (${formatSize(file.size)}). Tối đa ${MAX_MB} MB.`;
+  }
+  return '';
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const problem = checkFile(fileInput.files[0]);
+  if (problem) {
+    showUploadError(problem);
+    return;
+  }
+  showUploadError('');
   submitBtn.disabled = true;
   submitBtn.textContent = 'Đang tải lên...';
   try {
@@ -316,7 +343,7 @@ form.addEventListener('submit', async (event) => {
     toast('Đã tải lên.');
     await load();
   } catch (err) {
-    toast(err.message, true);
+    showUploadError(err.message);
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Tải lên';

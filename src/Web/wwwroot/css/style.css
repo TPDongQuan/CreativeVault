@@ -479,3 +479,13 @@ input, textarea, button, select { font: inherit; color: inherit; }
 /* ---------- nút đăng xuất trong thanh bên ---------- */
 
 button.nav-link { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+
+.form-error {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.form-error[hidden] { display: none; }

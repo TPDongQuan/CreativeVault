@@ -78,7 +78,7 @@ function buildLayout(type) {
   const notesField =
     type === 'Music'
       ? `<label class="field">Lời bài hát hoặc ý đồ sáng tác
-           <textarea name="notes" rows="3"></textarea>
+           <textarea name="notes" rows="3" maxlength="5000"></textarea>
          </label>`
       : '';
 
@@ -137,9 +137,10 @@ function buildLayout(type) {
           <input name="title" id="title" required maxlength="200">
         </label>
         <label class="field">Mô tả
-          <textarea name="description" rows="2"></textarea>
+          <textarea name="description" rows="2" maxlength="1000"></textarea>
         </label>
         ${notesField}
+        <p class="form-error" id="upload-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button type="button" class="btn" id="cancel-upload">Huỷ</button>
           <button type="submit" class="btn primary" id="submit-btn">Tải lên</button>
