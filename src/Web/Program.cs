@@ -32,7 +32,9 @@ app.UseUploadGuard();
 
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+    await SchemaUpgrade.RunAsync(db, app.Configuration, app.Logger);
 }
 
 if (app.Services.GetRequiredService<IStorageService>() is LocalStorageService)
@@ -53,7 +55,12 @@ app.MapEnhanceEndpoints();
 app.MapAnalyzeEndpoints();
 app.MapReviewEndpoints();
 app.MapAuthEndpoints();
-app.MapGet("/db-check", async (AppDbContext db) => new { count = await db.MediaItems.CountAsync() });
+app.MapGet("/db-check", async (AppDbContext db) => new
+{
+    count = await db.MediaItems.CountAsync(),
+    users = await db.Users.CountAsync(),
+    unowned = await db.MediaItems.CountAsync(m => m.OwnerId == Guid.Empty),
+});
 
 app.MapGet("/storage-check", async (IStorageService storage) =>
 {

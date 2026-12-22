@@ -19,15 +19,24 @@ namespace Web.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<MediaItem> MediaItems => Set<MediaItem>();
+    public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<AppUser>(e =>
+        {
+            e.Property(x => x.Username).HasMaxLength(32).UseCollation("NOCASE");
+            e.Property(x => x.PasswordHash).HasMaxLength(200);
+            e.HasIndex(x => x.Username).IsUnique();
+        });
+
         modelBuilder.Entity<MediaItem>(e =>
         {
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Title).HasMaxLength(200);
             e.HasIndex(x => x.CreatedAt);
+            e.HasIndex(x => x.OwnerId);
         });
     }
 }

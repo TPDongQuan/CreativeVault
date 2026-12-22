@@ -20,6 +20,7 @@ public enum MediaStatus { Ready, Processing, Failed }
 public class MediaItem
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid OwnerId { get; set; }
     public MediaKind Type { get; set; }
     public string Title { get; set; } = "";
     public string? Description { get; set; }
