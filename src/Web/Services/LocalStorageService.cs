@@ -36,6 +36,15 @@ public class LocalStorageService : IStorageService
         return Task.CompletedTask;
     }
 
+    // Mở tệp để phát từng đoạn (không đọc cả tệp vào bộ nhớ). Không có tệp thì trả về null.
+    public Stream? OpenRead(string blobName)
+    {
+        var path = ToPath(blobName);
+        if (!File.Exists(path)) return null;
+        return new FileStream(path, FileMode.Open, FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete, 81920, FileOptions.Asynchronous);
+    }
+
     private string ToPath(string blobName)
     {
         var full = Path.GetFullPath(Path.Combine(_root, blobName));

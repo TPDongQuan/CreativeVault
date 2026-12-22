@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using Web.Data;
+using Web.Services;
 
 namespace Web.Endpoints;
 
@@ -45,13 +46,14 @@ public static class ReviewEndpoints
 
     private static async Task<IResult> ReviewAsync(
         Guid id,
+        HttpContext http,
         [FromBody] ReviewRequest? request,
         AppDbContext db,
         IHttpClientFactory httpFactory,
         IConfiguration config,
         ILogger<Program> logger)
     {
-        var item = await db.MediaItems.FindAsync(id);
+        var item = await db.FindOwnedAsync(http, id);
         if (item is null) return Error("Không tìm thấy mục này.", 404);
         if (item.Type.ToString() != "Music") return Error("Chỉ viết nhận xét cho bài nhạc.", 400);
         if (string.IsNullOrWhiteSpace(item.AnalysisJson))

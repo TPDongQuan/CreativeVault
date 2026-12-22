@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+using Web.Data;
 using Web.Services;
 
 namespace Web.Endpoints;
@@ -17,16 +18,17 @@ public static class AuthEndpoints
     private static readonly TimeSpan LockWindow = TimeSpan.FromMinutes(15);
     private static readonly ConcurrentDictionary<string, (int Count, DateTime Since)> Failures = new();
 
+    // Bản băm giả: khi tên đăng nhập không tồn tại vẫn kiểm tra một lần, để thời gian trả lời không tiết lộ tên nào có thật.
+    private static readonly string DummyHash = PasswordHash.Create("mat-khau-gia-khong-ai-dung-duoc");
+
     public static void MapAuthEndpoints(this WebApplication app)
     {
-        app.MapPost("/api/auth/login", async (LoginRequest? body, HttpContext http, IConfiguration config) =>
+        app.MapPost("/api/auth/login", async (LoginRequest? body, HttpContext http, AppDbContext db, IMemoryCache cache) =>
         {
-            var expectedUser = config["Auth:Username"];
-            var storedHash = config["Auth:PasswordHash"];
-            if (string.IsNullOrWhiteSpace(expectedUser) || string.IsNullOrWhiteSpace(storedHash))
+            if (!await db.Users.AnyAsync())
             {
                 return Results.Json(
-                    new { error = "Chưa có tài khoản. Chạy lệnh: dotnet run --project src\\Web -- --set-password" },
+                    new { error = "Chưa có tài khoản nào. Dừng web, rồi chạy: cd src\\Web ; dotnet run -- --add-user" },
                     statusCode: StatusCodes.Status503ServiceUnavailable);
             }
 
@@ -38,10 +40,14 @@ public static class AuthEndpoints
                     statusCode: StatusCodes.Status429TooManyRequests);
             }
 
-            // Luôn kiểm tra cả hai để thời gian trả lời không tiết lộ tên đăng nhập đúng hay sai.
-            var userOk = SameText(body?.Username?.Trim() ?? "", expectedUser);
-            var passwordOk = PasswordHash.Verify(body?.Password ?? "", storedHash);
-            if (!(userOk && passwordOk))
+            var name = (body?.Username ?? "").Trim().ToLowerInvariant();
+            var user = name.Length == 0
+                ? null
+                : await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username.ToLower() == name);
+
+            // Luôn kiểm tra mật khẩu (kể cả khi không có tài khoản) để thời gian trả lời không tiết lộ điều gì.
+            var passwordOk = PasswordHash.Verify(body?.Password ?? "", user?.PasswordHash ?? DummyHash);
+            if (user is null || !passwordOk)
             {
                 RegisterFailure(client);
                 await Task.Delay(400);
@@ -51,14 +57,22 @@ public static class AuthEndpoints
             }
 
             Failures.TryRemove(client, out _);
+            var stamp = UserStamp.Of(user.PasswordHash);
+            AuthSetup.RememberStamp(cache, user.Id, stamp);
+
             var identity = new ClaimsIdentity(
-                new[] { new Claim(ClaimTypes.Name, expectedUser) },
+                new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                    new Claim(ClaimTypes.Name, user.Username),
+                    new Claim(AuthSetup.StampClaim, stamp),
+                },
                 CookieAuthenticationDefaults.AuthenticationScheme);
             await http.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity),
                 new AuthenticationProperties { IsPersistent = true });
-            return Results.Ok(new { username = expectedUser });
+            return Results.Ok(new { username = user.Username });
         });
 
         app.MapPost("/api/auth/logout", async (HttpContext http) =>
@@ -72,11 +86,6 @@ public static class AuthEndpoints
                 ? Results.Ok(new { username = http.User.Identity.Name })
                 : Results.Json(new { error = "Chưa đăng nhập." }, statusCode: StatusCodes.Status401Unauthorized));
     }
-
-    private static bool SameText(string a, string b) =>
-        CryptographicOperations.FixedTimeEquals(
-            SHA256.HashData(Encoding.UTF8.GetBytes(a)),
-            SHA256.HashData(Encoding.UTF8.GetBytes(b)));
 
     private static bool IsLocked(string client) =>
         Failures.TryGetValue(client, out var entry)

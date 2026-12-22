@@ -1,7 +1,7 @@
 # CreativeVault
 
 A small personal website for storing photos, hand-drawn art and self-composed music, with AI helpers.
-It is a single-user app that runs on my own machine.
+It runs on my own machine. Each person has their own account and only sees their own files.
 
 - **Photos and drawings:** upload, browse, zoom, and sharpen them with an OpenCV-based enhancer (separate modes for photos and pencil or ink drawings).
 - **Music:** upload mp3, wav, m4a or mp4. The app measures tempo, key, loudness and brightness, then asks an LLM to write feedback from those numbers.
@@ -60,10 +60,10 @@ Tested on Windows with PowerShell.
    dotnet user-secrets set "AiService:ApiKey" "<the same AISERVICE_API_KEY value>" --project src\Web
    ```
 
-4. **Create your login.** The command asks for a user name and a password (at least 10 characters). Only a salted hash is stored.
+4. **Create an account.** The command asks for a user name and a password (at least 10 characters). Only a salted hash is stored. Run it again to add another person or to reset a password. There is no public sign-up page. Stop the web app first and run it inside src\Web, so it uses the same database file.
 
    ```powershell
-   dotnet run --project src\Web -- --set-password
+      cd src\Web,    dotnet run -- --add-user,    cd ..\..
    ```
 
 5. **Start both services:**
@@ -78,7 +78,8 @@ Tested on Windows with PowerShell.
 
 ## Security
 
-- **Login:** one account, stored as a PBKDF2-SHA256 hash in user secrets. The session cookie is HttpOnly and SameSite=Strict. Five wrong passwords from one address lock the login for 15 minutes.
+- **Login:** accounts are stored in the database with a PBKDF2-SHA256 hash. The session cookie is HttpOnly and SameSite=Strict, and it stops working when the password is reset. Five wrong passwords from one address lock the login for 15 minutes.
+- **Separate data:** every photo, drawing and song belongs to one account. The APIs and the file route only return the owner's items. Other people's items look the same as items that do not exist (404). The session cookie is HttpOnly and SameSite=Strict. Five wrong passwords from one address lock the login for 15 minutes.
 - **Default deny:** every page and API needs a session, except the login page and its static files.
 - **Service key:** the Python service rejects any request without the right `X-API-Key`. The web app adds the key only to requests going to the AI service.
 - **Upload checks:** size, file extension, the real content of the file (its first bytes), and text length. Stored files get random names, so a file name can never become a path.

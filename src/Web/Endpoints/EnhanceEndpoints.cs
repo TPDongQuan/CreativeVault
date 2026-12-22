@@ -36,6 +36,7 @@ public static class EnhanceEndpoints
 
     private static async Task<IResult> EnhanceAsync(
         Guid id,
+        HttpContext http,
         string? mode,
         AppDbContext db,
         IStorageService storage,
@@ -43,7 +44,7 @@ public static class EnhanceEndpoints
         IConfiguration config,
         ILogger<Program> logger)
     {
-        var item = await db.MediaItems.FindAsync(id);
+        var item = await db.FindOwnedAsync(http, id);
         if (item is null) return Error("Không tìm thấy mục này.", 404);
 
         var type = item.Type.ToString();

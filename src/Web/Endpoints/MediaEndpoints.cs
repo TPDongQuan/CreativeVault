@@ -40,8 +40,8 @@ public record MediaDto(
 
 public static class MediaEndpoints
 {
-    private const long MaxImageBytes = 20L * 1024 * 1024;
-    private const long MaxMusicBytes = 50L * 1024 * 1024;
+    private const long MaxImageBytes = 25L * 1024 * 1024;
+    private const long MaxMusicBytes = 100L * 1024 * 1024;
 
     private static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".webp"];
     private static readonly string[] MusicExtensions = [".mp4", ".mp3", ".wav", ".m4a"];
@@ -98,6 +98,7 @@ public static class MediaEndpoints
             Title = title,
             Description = NullIfEmpty(form["description"].ToString()),
             Notes = NullIfEmpty(form["notes"].ToString()),
+            OwnerId = request.HttpContext.User.UserId(),
             OriginalBlob = blobName,
             ContentType = file.ContentType,
             SizeBytes = file.Length
@@ -109,9 +110,9 @@ public static class MediaEndpoints
     }
 
     private static async Task<IResult> ListAsync(
-        string? type, AppDbContext db, IStorageService storage)
+        string? type, HttpContext http, AppDbContext db, IStorageService storage)
     {
-        IQueryable<MediaItem> query = db.MediaItems.AsNoTracking();
+        IQueryable<MediaItem> query = db.OwnedBy(http).AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(type))
         {
@@ -124,15 +125,15 @@ public static class MediaEndpoints
         return Results.Ok(items.Select(x => ToDto(x, storage)));
     }
 
-    private static async Task<IResult> GetAsync(Guid id, AppDbContext db, IStorageService storage)
+    private static async Task<IResult> GetAsync(Guid id, HttpContext http, AppDbContext db, IStorageService storage)
     {
-        var item = await db.MediaItems.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        var item = await db.OwnedBy(http).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
         return item is null ? Results.NotFound() : Results.Ok(ToDto(item, storage));
     }
 
-    private static async Task<IResult> DeleteAsync(Guid id, AppDbContext db, IStorageService storage)
+    private static async Task<IResult> DeleteAsync(Guid id, HttpContext http, AppDbContext db, IStorageService storage)
     {
-        var item = await db.MediaItems.FindAsync(id);
+        var item = await db.FindOwnedAsync(http, id);
         if (item is null) return Results.NotFound();
 
         await storage.DeleteAsync(item.OriginalBlob);
