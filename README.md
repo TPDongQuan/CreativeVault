@@ -83,6 +83,7 @@ Tested on Windows with PowerShell.
 - **Default deny:** every page and API needs a session, except the login page and its static files.
 - **Service key:** the Python service rejects any request without the right `X-API-Key`. The web app adds the key only to requests going to the AI service.
 - **Upload checks:** size, file extension, the real content of the file (its first bytes), and text length. Stored files get random names, so a file name can never become a path.
+- **Usage limits:** each account has a storage limit (2 GB by default) and a daily number of tries for music analysis, image enhancing and AI reviews. All accounts also share one daily limit for AI reviews, because the free OpenRouter quota is shared. The numbers are set in configuration (see `src/Web/Services/Quota.cs`).
 - **Secrets:** nothing secret is in the repository. A CI job fails if a local-only file or an OpenRouter key is committed.
 
 | Upload limits | Photos and drawings | Music |

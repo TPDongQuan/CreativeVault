@@ -31,7 +31,17 @@ public static class SchemaUpgrade
         await db.Database.ExecuteSqlRawAsync(
             "CREATE UNIQUE INDEX IF NOT EXISTS IX_Users_Username ON Users (Username)");
 
-        // 3. Chuyển tài khoản cũ (đang nằm trong user-secrets) vào bảng Users, rồi giao các mục chưa có chủ cho tài khoản đầu tiên.
+        // 3. Bảng UsageEvents (mỗi lần dùng phân tích, làm rõ, nhận xét ghi một dòng, để tính giới hạn mỗi ngày).
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE TABLE IF NOT EXISTS UsageEvents (" +
+            "Id TEXT NOT NULL CONSTRAINT PK_UsageEvents PRIMARY KEY, " +
+            "UserId TEXT NOT NULL, " +
+            "Kind TEXT NOT NULL, " +
+            "CreatedAt TEXT NOT NULL)");
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE INDEX IF NOT EXISTS IX_UsageEvents_UserId_Kind_CreatedAt ON UsageEvents (UserId, Kind, CreatedAt)");
+            
+        // 4. Chuyển tài khoản cũ (đang nằm trong user-secrets) vào bảng Users, rồi giao các mục chưa có chủ cho tài khoản đầu tiên.
         await AdoptOldAccountAsync(db, config, logger);
     }
 

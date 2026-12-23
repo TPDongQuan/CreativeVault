@@ -54,6 +54,8 @@ public static class EnhanceEndpoints
         mode = string.IsNullOrWhiteSpace(mode) ? (type == "Drawing" ? "drawing" : "photo") : mode.Trim().ToLowerInvariant();
         if (mode != "photo" && mode != "drawing") return Error("mode chỉ có thể là photo hoặc drawing.", 400);
 
+         var blocked = await Quota.TryUseAsync(db, http, config, "enhance");
+        if (blocked is not null) return blocked;
         var original = await storage.DownloadAsync(item.OriginalBlob);
 
         var baseUrl = (config["AiService:BaseUrl"] ?? "http://localhost:8000").TrimEnd('/');

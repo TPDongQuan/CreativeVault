@@ -47,6 +47,8 @@ public static class AnalyzeEndpoints
         if (item is null) return Error("Không tìm thấy mục này.", 404);
         if (item.Type.ToString() != "Music") return Error("Chỉ phân tích được bài nhạc.", 400);
 
+        var blocked = await Quota.TryUseAsync(db, http, config, "analyze");
+        if (blocked is not null) return blocked;
         var original = await storage.DownloadAsync(item.OriginalBlob);
 
         var baseUrl = (config["AiService:BaseUrl"] ?? "http://localhost:8000").TrimEnd('/');

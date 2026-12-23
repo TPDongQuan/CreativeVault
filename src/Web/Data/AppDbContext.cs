@@ -20,6 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<MediaItem> MediaItems => Set<MediaItem>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<UsageEvent> UsageEvents => Set<UsageEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +38,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Title).HasMaxLength(200);
             e.HasIndex(x => x.CreatedAt);
             e.HasIndex(x => x.OwnerId);
+        });
+        
+        modelBuilder.Entity<UsageEvent>(e =>
+        {
+            e.Property(x => x.Kind).HasMaxLength(20);
+            e.HasIndex(x => new { x.UserId, x.Kind, x.CreatedAt });
         });
     }
 }

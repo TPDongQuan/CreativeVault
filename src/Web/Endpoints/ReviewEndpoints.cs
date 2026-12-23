@@ -79,7 +79,9 @@ public static class ReviewEndpoints
             ["notes"] = includeNotes ? item.Notes : null,
             ["analysis"] = numbers,
         };
-
+        
+        var blocked = await Quota.TryUseAsync(db, http, config, "review");
+        if (blocked is not null) return blocked;
         var baseUrl = (config["AiService:BaseUrl"] ?? "http://localhost:8000").TrimEnd('/');
         var client = httpFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(150); // dịch vụ Python chờ OpenRouter tối đa 90 giây

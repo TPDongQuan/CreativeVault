@@ -54,5 +54,6 @@ app.MapAnalyzeEndpoints();
 app.MapReviewEndpoints();
 app.MapAuthEndpoints();
 app.MapFileEndpoints();
+app.MapUsageEndpoints();
 
 app.Run();

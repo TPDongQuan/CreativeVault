@@ -56,7 +56,7 @@ public static class MediaEndpoints
     }
 
     private static async Task<IResult> UploadAsync(
-        HttpRequest request, AppDbContext db, IStorageService storage)
+        HttpRequest request, AppDbContext db, IStorageService storage, IConfiguration config)
     {
         if (!request.HasFormContentType)
             return Results.BadRequest(new { error = "Send the request as multipart/form-data." });
@@ -89,6 +89,8 @@ public static class MediaEndpoints
         if (file.Length > maxBytes)
             return Results.BadRequest(new { error = $"File too large (max {maxBytes / 1024 / 1024} MB)." });
 
+        var full = await Quota.CheckStorageAsync(db, request.HttpContext, config, file.Length);
+        if (full is not null) return full;
         await using var stream = file.OpenReadStream();
         var blobName = await storage.UploadAsync(stream, file.ContentType, extension);
 
