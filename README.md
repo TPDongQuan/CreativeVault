@@ -121,6 +121,17 @@ CreativeVault/
 ├─ .env.example       Names of the settings the app reads
 └─ dev.ps1            Starts both services for development
 ```
+## Sharing on a home network
+
+Run `powershell -ExecutionPolicy Bypass -File .\share.ps1` instead of `dev.ps1`. It turns on `CreativeVault__Share=1` for that run, prints the addresses (for example `http://192.168.1.20:5000`), and starts the app. People on the same Wi-Fi open that address and sign in with their own account.
+
+One time, in an Administrator PowerShell, allow the port for the private local network only:
+
+```powershell
+New-NetFirewallRule -DisplayName "CreativeVault LAN 5000" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+```
+
+The connection is plain HTTP, so share only on a network you trust. Do not forward the port on your router. The AI service stays on localhost.
 
 ## Status and plans
 
